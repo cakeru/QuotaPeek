@@ -25,7 +25,42 @@ With fallback access disabled, the app has no networking implementation of its o
 - Provider CLIs already installed and signed in where applicable
 - OpenCode local data at `~/.local/share/opencode/opencode.db`
 
-## Build
+## Install from source
+
+QuotaPeek does not currently publish a signed binary. The free installation path is to build it locally from this public source code. You do not need an Apple Developer membership.
+
+First install Apple's Command Line Tools if they are not already available:
+
+```bash
+xcode-select --install
+```
+
+Then clone, test, package, and install QuotaPeek:
+
+```bash
+git clone https://github.com/cakeru/QuotaPeek.git
+cd QuotaPeek
+swift test
+./Scripts/package_app.sh
+/usr/bin/ditto "dist/QuotaPeek.app" "/Applications/QuotaPeek.app"
+open "/Applications/QuotaPeek.app"
+```
+
+The packaging script applies a local ad-hoc signature. Because the app is compiled on your Mac instead of downloaded as a prebuilt unsigned binary, this path does not require users to disable Gatekeeper or remove quarantine attributes.
+
+To update later:
+
+```bash
+cd QuotaPeek
+git pull --ff-only
+swift test
+./Scripts/package_app.sh
+pkill -x AIUsageMenu 2>/dev/null || true
+/usr/bin/ditto "dist/QuotaPeek.app" "/Applications/QuotaPeek.app"
+open "/Applications/QuotaPeek.app"
+```
+
+## Development build
 
 ```bash
 swift test
@@ -33,7 +68,7 @@ swift test
 open "dist/QuotaPeek.app"
 ```
 
-For signed releases and Homebrew Cask preparation, see [HOMEBREW.md](HOMEBREW.md).
+Signed releases and Homebrew distribution remain documented in [HOMEBREW.md](HOMEBREW.md) for a future Developer ID setup.
 
 The app refreshes every five minutes. OpenCode does not store a reliable email in its usage rows, so the default card includes an optional account-label field stored only in macOS user defaults.
 
