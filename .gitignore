@@ -1,0 +1,12 @@
+.DS_Store
+.build/
+.build-universal/
+dist/
+DerivedData/
+*.xcuserstate
+*.xccheckout
+
+# Local credentials and generated profile data must never be committed.
+auth.json
+*.key
+OpenCode Profiles/

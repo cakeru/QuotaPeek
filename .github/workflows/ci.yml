@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-package:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test
+        run: swift test
+
+      - name: Build universal release candidate
+        run: ./Scripts/build_release.sh
+
+      - name: Verify release candidate
+        run: |
+          cd dist
+          shasum -a 256 -c ./*.sha256
+          ruby -c quotapeek.rb
+          lipo -archs "QuotaPeek.app/Contents/MacOS/AIUsageMenu" | grep arm64
+          lipo -archs "QuotaPeek.app/Contents/MacOS/AIUsageMenu" | grep x86_64
